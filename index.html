@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&amp;family=Montserrat:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#FEF7F1}
+body{margin:0;background:#FEF7F1;overflow-x:clip}
 html{scroll-behavior:smooth}
 a{color:#2F7A72}a:hover{color:#1F5852}
 .btn:hover{filter:brightness(0.92)}
@@ -25,7 +25,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 <div style="width: 100%; background: #FEF7F1; color: #1C1C1C; font-family: 'Montserrat', system-ui, sans-serif; font-size: 16px; line-height: 1.6">
 
 <!-- INTRO ANIMADA -->
-<div id="intro" aria-hidden="true" style="position: fixed; inset: 0; height: 100vh; z-index: 100; background: #FFF5F4; display: flex; align-items: center; justify-content: center; transition: opacity 0.9s ease, visibility 0.9s ease">
+<div id="intro" aria-hidden="true" style="position: fixed; inset: 0; z-index: 100; background: #FFF5F4; display: flex; align-items: center; justify-content: center; transition: opacity 0.9s ease, visibility 0.9s ease">
 <video autoplay muted playsinline preload="auto" style="display: block; width: 100%; height: 100%"></video>
 </div>
 
@@ -52,7 +52,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 </header>
 
 <!-- HERO -->
-<section id="inicio" style="max-width: 1200px; margin: 0 auto; padding: 96px 24px 88px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 64px; align-items: center">
+<section id="inicio" style="max-width: 1200px; margin: 0 auto; padding: 96px 24px 88px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 64px; align-items: center">
 <div style="display: flex; flex-direction: column; gap: 28px">
 <span style="font-size: 12px; letter-spacing: 0.3em; color: #2F7A72; font-weight: 600">FISIOTERAPIA EN MOVIMIENTO</span>
 <h1 class="hero-title" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 72px; line-height: 1.02; letter-spacing: -0.01em">Vuelve a moverte sin dolor</h1>
@@ -72,7 +72,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 
 <!-- TRUST STRIP -->
 <section style="background: #FFFFFF; border-top: 1px solid #EFE4DA; border-bottom: 1px solid #EFE4DA">
-<div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; text-align: center">
+<div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 32px; text-align: center">
 <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 600">+500</span><span style="font-size: 14px; color: #5A5550">clientes atendidos</span></div>
 <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 600">3 años</span><span style="font-size: 14px; color: #5A5550">de experiencia</span></div>
 <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 600">Clínica</span><span style="font-size: 14px; color: #5A5550">y atención a domicilio</span></div>
@@ -80,7 +80,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 </section>
 
 <!-- NOSOTROS -->
-<section id="nosotros" style="max-width: 1200px; margin: 0 auto; padding: 112px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 72px; align-items: center">
+<section id="nosotros" style="max-width: 1200px; margin: 0 auto; padding: 112px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 72px; align-items: center">
 <img src="img/doctora-sentada.webp" alt="Fisioterapeuta de Physis con uniforme azul junto a rodillo de espuma y conos de entrenamiento" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 58% center; border-radius: 28px">
 <div style="display: flex; flex-direction: column; gap: 22px">
 <span style="font-size: 12px; letter-spacing: 0.3em; color: #2F7A72; font-weight: 600">NOSOTROS</span>
@@ -104,7 +104,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 <h2 class="sec-title" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 52px; line-height: 1.08">¿En qué te podemos ayudar?</h2>
 <p style="margin: 0; color: #5A5550; font-size: 17px; max-width: 620px">Tratamos lesiones y dolor en todas las etapas: desde la fase aguda hasta el regreso a tu deporte o rutina diaria.</p>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px">
 <div class="card" style="background: #FEF7F1; border-radius: 24px; padding: 36px; display: flex; flex-direction: column; gap: 16px; transition: all .25s ease">
 <div style="width: 56px; height: 56px; border-radius: 50%; background: #E3F2F0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F7A72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M8 5h8M7 9h10M8 13h8M7 17h10"></path></svg></div>
 <h3 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600">Dolor de espalda y cuello</h3>
@@ -145,7 +145,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 <span style="font-size: 12px; letter-spacing: 0.3em; color: #2F7A72; font-weight: 600">TU PROCESO</span>
 <h2 class="sec-title" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 52px; line-height: 1.08">Así es tu camino a la recuperación</h2>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 14px; border-top: 1.5px solid #1C1C1C; padding-top: 24px">
 <span style="font-family: 'Cormorant Garamond', serif; font-size: 48px; color: #2F7A72; line-height: 1">01</span>
 <h3 style="margin: 0; font-size: 19px; font-weight: 600">Valoración</h3>
@@ -172,7 +172,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 <h2 class="sec-title" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 52px; line-height: 1.08">Un espacio pensado para moverte</h2>
 <p style="margin: 0; color: #5A5550; font-size: 17px; max-width: 620px">Área de ejercicio terapéutico y cabina de tratamiento con luz natural, para que cada sesión sea cómoda y tranquila.</p>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px">
 <figure style="margin: 0; display: flex; flex-direction: column; gap: 14px">
 <img src="img/espacio.webp" alt="Área de ejercicio con escalera sueca, ligas, balón, disco de equilibrio y conos" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 28px">
 <figcaption style="font-size: 15px; color: #5A5550"><strong style="color: #1C1C1C; font-weight: 600">Área de ejercicio terapéutico</strong> · fuerza, equilibrio y readaptación</figcaption>
@@ -192,7 +192,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 <span style="font-size: 12px; letter-spacing: 0.3em; color: #8FD3CA; font-weight: 600">TESTIMONIOS</span>
 <h2 class="sec-title" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 52px; line-height: 1.08">Historias reales, movimientos reales</h2>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px">
 <figure style="margin: 0; background: #2A2A2A; border-radius: 24px; padding: 36px; display: flex; flex-direction: column; gap: 20px">
 <span aria-hidden="true" style="font-family: 'Cormorant Garamond', serif; font-size: 64px; line-height: 0.5; color: #8FD3CA">“</span>
 <blockquote style="margin: 0; font-size: 16px; color: #E8E0D8">[Testimonio de un paciente real, con su permiso.]</blockquote>
@@ -220,7 +220,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 <h2 class="sec-title" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 52px; line-height: 1.08">Precios claros, sin sorpresas</h2>
 <p style="margin: 0; color: #5A5550; font-size: 17px; max-width: 620px">Tu primera visita incluye una valoración completa para diseñar tu plan de tratamiento.</p>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; align-items: stretch">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px; align-items: stretch">
 <div style="background: #1C1C1C; color: #FEF7F1; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
 <span style="align-self: flex-start; background: #8FD3CA; color: #1C1C1C; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px">Primera visita</span>
 <h3 style="margin: 0; font-size: 18px; font-weight: 600">Primera cita de valoración</h3>
@@ -268,7 +268,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 </section>
 
 <!-- CONTACTO -->
-<section id="contacto" style="max-width: 1200px; margin: 0 auto; padding: 112px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 64px; align-items: stretch">
+<section id="contacto" style="max-width: 1200px; margin: 0 auto; padding: 112px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 64px; align-items: stretch">
 <div style="display: flex; flex-direction: column; gap: 28px">
 <span style="font-size: 12px; letter-spacing: 0.3em; color: #2F7A72; font-weight: 600">CONTACTO</span>
 <h2 class="sec-title" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 52px; line-height: 1.08">Da el primer paso hoy</h2>
@@ -291,7 +291,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 <div style="max-width: 1200px; margin: 0 auto; padding: 64px 24px 40px; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; flex-wrap: wrap">
 <img src="img/logo.webp" alt="Physis · Fisioterapia en Movimiento" style="width: 200px; height: auto; mix-blend-mode: multiply">
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 40px; flex: 1 1 480px; max-width: 640px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 32px; flex: 1 1 260px; max-width: 640px">
 <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong style="font-weight: 600; letter-spacing: 0.1em; font-size: 12px">NAVEGA</strong><a href="#nosotros" style="color: #5A5550; text-decoration: none">Nosotros</a><a href="#servicios" style="color: #5A5550; text-decoration: none">Servicios</a><a href="#precios" style="color: #5A5550; text-decoration: none">Precios</a><a href="#contacto" style="color: #5A5550; text-decoration: none">Contacto</a></div>
 <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong style="font-weight: 600; letter-spacing: 0.1em; font-size: 12px">VISÍTANOS</strong><span style="color: #5A5550">Andador Luna #18, Infonavit Nuevo Horizonte, Lázaro Cárdenas, Michoacán</span><span style="color: #5A5550">L–V 9:00–20:00 · Sáb 9:00–15:00</span><a href="tel:+527531249206" style="color: #5A5550; text-decoration: none">+52 753 124 9206</a></div>
 <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong style="font-weight: 600; letter-spacing: 0.1em; font-size: 12px">LEGAL</strong><a href="#" style="color: #5A5550; text-decoration: none">Aviso de privacidad</a><a href="agenda.html#admin" style="color: #5A5550; text-decoration: none">Acceso administrador</a></div>
@@ -307,7 +307,7 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 var done=false;function hide(){if(done)return;done=true;o.style.opacity='0';o.style.visibility='hidden';r.style.overflow='';setTimeout(function(){o.remove()},1000)}
 var v=o.querySelector('video');var t=setTimeout(hide,8000);
 if(!v){hide();return}
-var m=window.innerWidth<window.innerHeight;v.poster=m?'img/intro-poster-movil.webp':'img/intro-poster.webp';v.src=m?'img/intro-movil.mp4':'img/intro.mp4';v.style.objectFit=m?'contain':'cover';
+var m=window.innerWidth<window.innerHeight;v.poster=m?'img/intro-poster-movil.webp':'img/intro-poster.webp';v.src=m?'img/intro-movil.mp4':'img/intro.mp4';if(m){v.style.height='auto';v.style.maxHeight='100%';v.style.objectFit='contain'}else{v.style.objectFit='cover'}
 v.muted=true;v.addEventListener('ended',function(){clearTimeout(t);setTimeout(hide,300)});v.addEventListener('error',hide);
 var p=v.play();if(p&&p.catch)p.catch(function(){clearTimeout(t);setTimeout(hide,1500)});})();
 </script>
