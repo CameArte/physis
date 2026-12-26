@@ -40,6 +40,7 @@ header img{width:48px;height:48px;border-radius:50%}
 <div class="mode" id="mode" role="group" aria-label="Vista">
 <button id="mPac" aria-pressed="true">Vista paciente</button>
 <button id="mAdm" aria-pressed="false">Administrar</button>
+<button id="mOut" aria-pressed="false" type="button">Salir</button>
 </div>
 </div></header>
 
@@ -162,6 +163,24 @@ header img{width:48px;height:48px;border-radius:50%}
 </form>
 </section>
 
+<style>
+.login{padding-bottom:48px}
+.login form{max-width:420px;margin:0 auto}
+.foot{padding:8px 20px 40px;text-align:center}
+.linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px;padding:0 12px}
+.err{color:var(--warn);font-size:14px;margin-top:10px;min-height:1.2em}
+</style>
+<section class="wrap login" id="login" hidden>
+<form class="card" id="lForm">
+<h2>Acceso administrador</h2>
+<p class="small" style="margin-top:6px">Solo para el personal de Physis.</p>
+<div class="f"><label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+<button class="btn" id="lBtn" type="submit">Entrar</button>
+<p class="err" id="lMsg" role="alert"></p>
+</form>
+</section>
+<footer class="foot"><button class="linkbtn" id="openLogin" type="button">Acceso administrador</button></footer>
+
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -270,28 +289,38 @@ $('mPac').onclick=()=>setMode(false);$('mAdm').onclick=()=>setMode(true);
 $('pNom').oninput=updWa;$('pMot').oninput=updWa;
 $('pacForm').onsubmit=e=>e.preventDefault();
 function status(t){$('status').hidden=!t;$('status').textContent=t||''}
-async function run(fn,btn){if(!S.db){status('No se pudo conectar con la agenda. Intenta de nuevo.');return}btn.disabled=true;try{await fn()}catch(e){status(e&&e.code==='invalid_argument'?'No tienes permiso para cambiar la agenda.':'No se pudo guardar. Intenta de nuevo.')}btn.disabled=false}
-$('admForm').onsubmit=e=>{e.preventDefault();const id=S.slot,[d,h]=id.split('_');
-  run(async()=>{await S.db.doc('privado/'+id).set({paciente:$('aNom').value.trim(),tel:$('aTel').value.trim(),nota:$('aNota').value.trim(),fecha:d,hora:h});
-    await S.db.doc('ocupados/'+id).set({tipo:'cita'});status('')},$('aSave'))};
-$('aBlock').onclick=()=>{const id=S.slot;run(async()=>{await S.db.doc('ocupados/'+id).set({tipo:'bloqueado'});await S.db.doc('privado/'+id).delete();$('admForm').dataset.for=''},$('aBlock'))};
-$('aFree').onclick=()=>{const id=S.slot;run(async()=>{await S.db.doc('ocupados/'+id).delete();await S.db.doc('privado/'+id).delete();$('admForm').dataset.for=''},$('aFree'))};
+let TOK='';try{TOK=localStorage.getItem('physisAdmin')||''}catch(e){}
+async function api(path,opt){opt=opt||{};const h={'content-type':'application/json'};if(TOK)h.authorization='Bearer '+TOK;
+  const r=await fetch(path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,cache:'no-store'});
+  let d={};try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(d.error||'Error');e.status=r.status;throw e}return d}
+function applyAll(d){S.cfg=Object.assign({},DEF,d.cfg||{});S.busy=new Map(Object.entries(d.ocupados||{}));if(d.privado)S.priv=new Map(Object.entries(d.privado));S.live=true}
+async function run(body,btn,ok){btn.disabled=true;try{const d=await api('/api/admin',{method:'POST',body});applyAll(d);$('admForm').dataset.for='';status('');if(ok)ok();render()}
+  catch(e){if(e.status===401){logout();status('Tu sesión expiró. Vuelve a entrar.')}else status('No se pudo guardar. Revisa tu conexión e intenta de nuevo.')}btn.disabled=false}
+$('admForm').onsubmit=e=>{e.preventDefault();run({accion:'cita',id:S.slot,paciente:$('aNom').value,tel:$('aTel').value,nota:$('aNota').value},$('aSave'))};
+$('aBlock').onclick=()=>run({accion:'bloquear',id:S.slot},$('aBlock'));
+$('aFree').onclick=()=>run({accion:'liberar',id:S.slot},$('aFree'));
 $('cfgForm').onsubmit=e=>{e.preventDefault();const horario={};for(let i=0;i<7;i++)horario[i]=$('h'+i).value.trim();
-  const cfg={wa:$('cWa').value.replace(/\D/g,''),dur:+$('cDur').value,dias:+$('cDias').value,horario};
-  run(async()=>{await S.db.doc('ajustes/general').set(cfg);$('cMsg').textContent='Horario guardado.'},$('cSave'))};
+  run({accion:'config',cfg:{wa:$('cWa').value,dur:+$('cDur').value,dias:+$('cDias').value,horario}},$('cSave'),()=>{$('cMsg').textContent='Horario guardado.'})};
+
+function showOwner(on){S.owner=on;$('mode').style.display=on?'flex':'none';$('openLogin').hidden=on;if(!on&&S.adm)setMode(false)}
+function logout(){TOK='';try{localStorage.removeItem('physisAdmin')}catch(e){}S.priv=new Map();showOwner(false)}
+$('mOut').onclick=()=>{logout();render()};
+function openLogin(){$('login').hidden=false;$('lPass').focus();$('login').scrollIntoView({behavior:'smooth',block:'center'})}
+$('openLogin').onclick=openLogin;
+$('lForm').onsubmit=async e=>{e.preventDefault();const b=$('lBtn');b.disabled=true;$('lMsg').textContent='';
+  try{const r=await api('/api/login',{method:'POST',body:{password:$('lPass').value}});TOK=r.token;try{localStorage.setItem('physisAdmin',TOK)}catch(e){}
+    $('lPass').value='';$('login').hidden=true;await loadAdmin();if(S.owner){setMode(true);scrollTo({top:0,behavior:'smooth'})}}
+  catch(err){$('lMsg').textContent=err.status===401?'Contraseña incorrecta.':'No se pudo conectar. Intenta de nuevo.'}b.disabled=false};
+async function loadAdmin(){if(!TOK)return;try{applyAll(await api('/api/admin'));showOwner(true);render()}catch(e){if(e.status===401)logout()}}
+async function loadPublic(){try{const d=await api('/api/agenda');S.cfg=Object.assign({},DEF,d.cfg||{});S.busy=new Map(Object.entries(d.ocupados||{}));S.live=true;status('');render()}
+  catch(e){if(!S.live)status('Mostrando el horario general; la disponibilidad se confirma por WhatsApp.')}}
 
 render();
-
 (async()=>{
-  const timer=setTimeout(()=>{if(!S.live)status('Mostrando el horario general; la disponibilidad se confirma por WhatsApp.')},10000);
-  let db=null;try{db=window.claude?await window.claude.use('db'):null}catch(e){}
-  if(!db){clearTimeout(timer);return}
-  S.db=db;
-  db.doc('ajustes/general').onSnapshot(s=>{if(s.exists){S.cfg=Object.assign({},DEF,s.data());if(S.adm&&!$('cfgForm').contains(document.activeElement))fillCfg()}if(!s.metadata.fromCache){S.live=true;clearTimeout(timer);status('')}render()},()=>{clearTimeout(timer)});
-  db.collection('ocupados').onSnapshot(q=>{S.busy=new Map(q.docs.map(d=>[d.id,d.data()]));render()},()=>{});
-  try{const u=await window.claude.use('user');S.owner=!!(u&&await u.isOwner())}catch(e){}
-  if(S.owner){$('mode').style.display='flex';
-    db.collection('privado').onSnapshot(q=>{S.priv=new Map(q.docs.map(d=>[d.id,d.data()]));render()},()=>{})}
+  if(TOK)await loadAdmin();
+  if(!S.owner)await loadPublic();
+  if(location.hash==='#admin'&&!S.owner)openLogin();
+  setInterval(()=>{if(document.hidden||S.adm)return;S.owner?loadAdmin():loadPublic()},60000);
 })();
 }
 </script>
