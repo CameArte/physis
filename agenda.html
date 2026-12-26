@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physis · Agenda tu cita</title>
+<link rel="icon" href="img/favicon.png">
+<meta name="claude:search" content="Calendario de citas de una clínica de fisioterapia. El paciente elige un día y un horario libre y envía la solicitud por WhatsApp; la fisioterapeuta, como dueña, marca las citas, bloquea horarios y ajusta su horario semanal. Agenda en línea, reservación de turnos, booking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FEF7F1,#141716);--card:light-dark(#FFFFFF,#1E2221);--line:light-dark(#EADFD5,#2E3432);--ink:light-dark(#1C1C1C,#F3EEE8);--mute:light-dark(#5A5550,#B9B2AA);--acc:light-dark(#2F7A72,#8FD3CA);--accInk:light-dark(#FFFFFF,#10201E);--soft:light-dark(#E3F2F0,#1F3532);--busy:light-dark(#F1E9E2,#262A29);--warn:light-dark(#9A4A1F,#F0B48C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);background:var(--card)}
+header .wrap{display:flex;align-items:center;gap:14px;padding-block:14px;flex-wrap:wrap}
+header img{width:48px;height:48px;border-radius:50%}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand b{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;letter-spacing:.2em}
+.brand span{font-size:12px;color:var(--mute)}
+.mode{margin-inline-start:auto;display:none;gap:4px;background:var(--busy);padding:4px;border-radius:999px}
+.mode button{border:0;background:none;padding:0 16px;min-height:40px;border-radius:999px;font-size:14px;font-weight:600}
+.mode button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+</style>
+<header><div class="wrap">
+<img id="logo" alt="Physis">
+<a href="./" style="display:contents;color:inherit;text-decoration:none"><div class="brand"><b>PHYSIS</b><span>Fisioterapia en movimiento</span></div></a>
+<div class="mode" id="mode" role="group" aria-label="Vista">
+<button id="mPac" aria-pressed="true">Vista paciente</button>
+<button id="mAdm" aria-pressed="false">Administrar</button>
+</div>
+</div></header>
+
+<style>
+.intro{padding-block:44px 24px}
+.intro h1{font-size:clamp(36px,6vw,52px)}
+.intro p{color:var(--mute);margin:12px 0 0;max-width:60ch}
+.note{font-size:14px;color:var(--warn);margin-top:10px}
+</style>
+<section class="wrap intro">
+<h1 id="ttl">Agenda tu cita</h1>
+<p id="sub">Elige el día y el horario que prefieras. Te enviaremos a WhatsApp con tu solicitud lista; tu cita queda confirmada cuando te respondamos.</p>
+<p class="note" id="status" hidden></p>
+</section>
+
+<style>
+.days{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px}
+.day{flex:none;scroll-snap-align:start;width:84px;min-height:88px;border:1px solid var(--line);background:var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px}
+.day small{font-size:13px;color:var(--mute);text-transform:capitalize}
+.day strong{font-family:"Cormorant Garamond",serif;font-size:30px;line-height:1}
+.day em{font-style:normal;font-size:12px;color:var(--acc);font-weight:600}
+.day[disabled]{opacity:.45;cursor:default}
+.day[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.day[aria-pressed=true] small,.day[aria-pressed=true] em{color:var(--accInk)}
+.board{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;padding-bottom:56px;align-items:start}
+@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px}
+.card h2{font-size:30px;text-transform:capitalize}
+.lbl{font-size:13px;color:var(--mute);margin:18px 0 8px;font-weight:600}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.slot{min-height:48px;border-radius:14px;border:1.5px solid var(--acc);background:none;color:var(--acc);font-weight:600}
+.slot:hover{background:var(--soft)}
+.slot[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.slot.busy{border:1.5px dashed var(--line);color:var(--mute);background:var(--busy);cursor:default;font-weight:500}
+.adm .slot.busy{cursor:pointer}
+.slot.cita{border-style:solid;border-color:var(--ink);color:var(--ink)}
+.slot span{display:block;font-size:11px;font-weight:500}
+.empty{color:var(--mute);padding:18px 0}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:18px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px;border:1.5px solid var(--acc)}
+.legend i.b{border:1.5px dashed var(--line);background:var(--busy)}
+</style>
+<section class="wrap">
+<div class="days" id="days" aria-label="Días disponibles"></div>
+<div class="board" id="board">
+<div class="card">
+<h2 id="dayTtl">—</h2>
+<div class="lbl">Horarios</div>
+<div class="slots" id="slots"></div>
+<div class="legend"><span><i></i>Disponible</span><span><i class="b"></i>Ocupado</span></div>
+</div>
+
+<style>
+.side h3{font-size:26px;margin-bottom:6px}
+.side p{margin:0;color:var(--mute);font-size:15px}
+.f{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.f label{font-size:13px;font-weight:600}
+.f input,.f select,.f textarea{min-height:46px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;border:1.5px solid var(--acc);background:var(--acc);color:var(--accInk);font-weight:600;text-decoration:none;margin-top:18px;width:100%}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--ink)}
+.btn.danger{background:none;color:var(--warn);border-color:var(--warn)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.row .btn{margin-top:10px}
+.small{font-size:13px;color:var(--mute);margin-top:12px}
+.pick{font-weight:600;font-size:17px;color:var(--ink)!important;text-transform:capitalize;margin-top:4px!important}
+</style>
+<aside class="card side" id="side" aria-live="polite">
+<div id="pacEmpty"><h3>Tu cita</h3><p>Selecciona un horario disponible para continuar.</p></div>
+<form id="pacForm" hidden>
+<h3>Tu cita</h3>
+<p class="pick" id="pacPick"></p>
+<div class="f"><label for="pNom">Tu nombre</label><input id="pNom" autocomplete="name" placeholder="Nombre y apellido"></div>
+<div class="f"><label for="pMot">Motivo de consulta (opcional)</label><input id="pMot" placeholder="Ej. dolor lumbar, rehabilitación de rodilla"></div>
+<a class="btn" id="waBtn" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+<p class="small">Se abrirá WhatsApp con tu mensaje listo. Número: <span id="waNum"></span></p>
+</form>
+
+<div id="admEmpty" hidden><h3>Administrar</h3><p>Toca cualquier horario para registrar una cita, bloquearlo o liberarlo.</p></div>
+<form id="admForm" hidden>
+<h3 id="admTtl">Registrar cita</h3>
+<p class="pick" id="admPick"></p>
+<div class="f"><label for="aNom">Paciente</label><input id="aNom" placeholder="Nombre del paciente"></div>
+<div class="f"><label for="aTel">Teléfono</label><input id="aTel" inputmode="tel" placeholder="Opcional"></div>
+<div class="f"><label for="aNota">Nota</label><input id="aNota" placeholder="Opcional"></div>
+<button class="btn" id="aSave" type="submit">Guardar cita</button>
+<div class="row"><button class="btn ghost" id="aBlock" type="button">Bloquear</button><button class="btn danger" id="aFree" type="button">Liberar</button></div>
+<p class="small">Solo tú ves el nombre, teléfono y nota. Los pacientes únicamente ven el horario como ocupado.</p>
+</form>
+</aside>
+</div>
+</section>
+
+<style>
+.admin{padding-bottom:64px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.admin{grid-template-columns:minmax(0,1fr)}}
+.list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list b{font-weight:600}
+.list span{color:var(--mute);font-size:14px;text-transform:capitalize}
+.wk{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 12px;align-items:center;margin-top:14px}
+.wk label{font-size:14px;font-weight:600}
+.wk input{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px}
+</style>
+<section class="wrap admin" id="admin" hidden>
+<div class="card">
+<h2>Próximas citas</h2>
+<ul class="list" id="citas"></ul>
+</div>
+<form class="card" id="cfgForm">
+<h2>Horario de atención</h2>
+<p class="small" style="margin-top:6px">Escribe los rangos de cada día separados por comas, por ejemplo 09:00-14:00, 16:00-19:00. Deja vacío el día que no atiendes.</p>
+<div class="wk" id="wk"></div>
+<div class="row" style="margin-top:6px">
+<div class="f"><label for="cDur">Duración de cita</label><select id="cDur"><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option></select></div>
+<div class="f"><label for="cDias">Días a mostrar</label><select id="cDias"><option>7</option><option>14</option><option>21</option><option>30</option></select></div>
+</div>
+<div class="f"><label for="cWa">WhatsApp de la clínica (con lada, solo números)</label><input id="cWa" inputmode="numeric" placeholder="5215512345678"></div>
+<button class="btn" type="submit" id="cSave">Guardar horario</button>
+<p class="small" id="cMsg"></p>
+</form>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+$('logo').src='data:image/jpeg;base64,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';
+const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const DEF={wa:'527531249206',dur:60,dias:14,horario:{0:'',1:'09:00-20:00',2:'09:00-20:00',3:'09:00-20:00',4:'09:00-20:00',5:'09:00-20:00',6:'09:00-15:00'}};
+const S={cfg:DEF,busy:new Map(),priv:new Map(),owner:false,adm:false,day:null,slot:null,db:null,live:false};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const sid=(d,t)=>d+'_'+t.replace(':','');
+const fmtDay=d=>d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+const parseDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const toT=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+function slotsFor(dStr){
+  const d=parseDay(dStr),txt=(S.cfg.horario||{})[d.getDay()]||'',dur=+S.cfg.dur||60,out=[];
+  const now=new Date(),today=ymd(now)===dStr,nm=now.getHours()*60+now.getMinutes();
+  for(const r of txt.split(',')){const m=r.trim().match(/^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/);if(!m)continue;
+    for(let t=toMin(m[1]);t+dur<=toMin(m[2]);t+=dur){if(today&&t<=nm)continue;out.push(toT(t))}}
+  return out;
+}
+function dayList(){const out=[],n=+S.cfg.dias||14,d=new Date();for(let i=0;i<n;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);out.push(ymd(x))}return out}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+function renderDays(){
+  const box=$('days');box.replaceChildren();
+  const list=dayList();
+  if(!S.day||!list.includes(S.day)||!slotsFor(S.day).length&&!S.adm)S.day=list.find(d=>slotsFor(d).some(t=>S.adm||!S.busy.has(sid(d,t))))||list[0];
+  for(const d of list){
+    const dt=parseDay(d),all=slotsFor(d),free=all.filter(t=>!S.busy.has(sid(d,t))).length;
+    const b=el('button','day');b.type='button';
+    b.append(el('small',null,DN[dt.getDay()].slice(0,3)),el('strong',null,dt.getDate()),el('em',null,all.length?(free?free+(free===1?' libre':' libres'):'Lleno'):'Cerrado'));
+    b.setAttribute('aria-label',fmtDay(dt)+(all.length?', '+free+' horarios libres':', cerrado'));
+    b.setAttribute('aria-pressed',d===S.day);
+    if(!all.length)b.disabled=true;
+    b.onclick=()=>{S.day=d;S.slot=null;render()};
+    box.append(b);
+  }
+}
+function renderSlots(){
+  const dt=parseDay(S.day);$('dayTtl').textContent=fmtDay(dt);
+  const box=$('slots');box.replaceChildren();
+  const all=slotsFor(S.day);
+  if(!all.length){box.append(el('p','empty','No hay horarios este día.'));return}
+  for(const t of all){
+    const id=sid(S.day,t),bz=S.busy.get(id),b=el('button','slot',t);b.type='button';
+    if(bz){b.classList.add('busy');if(S.adm&&bz.tipo==='cita')b.classList.add('cita');
+      const p=S.adm?(bz.tipo==='cita'?((S.priv.get(id)||{}).paciente||'Cita'):'Bloqueado'):'Ocupado';
+      b.append(el('span',null,p));
+      if(!S.adm){b.disabled=true}
+    }
+    b.setAttribute('aria-pressed',S.slot===id);
+    b.onclick=()=>{S.slot=id;render()};
+    box.append(b);
+  }
+}
+function waLink(){
+  const [d,h]=S.slot.split('_'),t=h.slice(0,2)+':'+h.slice(2);
+  const nom=$('pNom').value.trim(),mot=$('pMot').value.trim();
+  let msg='Hola, me gustaría agendar una cita en Physis el '+fmtDay(parseDay(d))+' a las '+t+'.';
+  if(nom)msg+=' Mi nombre es '+nom+'.';
+  if(mot)msg+=' Motivo: '+mot+'.';
+  const num=(S.cfg.wa||'').replace(/\D/g,'');
+  return 'https://wa.me/'+num+'?text='+encodeURIComponent(msg);
+}
+function renderSide(){
+  const pick=S.slot?(()=>{const [d,h]=S.slot.split('_');return fmtDay(parseDay(d))+' · '+h.slice(0,2)+':'+h.slice(2)})():'';
+  $('pacEmpty').hidden=S.adm||!!S.slot;$('pacForm').hidden=S.adm||!S.slot;
+  $('admEmpty').hidden=!S.adm||!!S.slot;$('admForm').hidden=!S.adm||!S.slot;
+  if(!S.slot)return;
+  if(S.adm){
+    $('admPick').textContent=pick;
+    const bz=S.busy.get(S.slot),pv=S.priv.get(S.slot)||{};
+    $('admTtl').textContent=bz?(bz.tipo==='cita'?'Cita registrada':'Horario bloqueado'):'Registrar cita';
+    if($('admForm').dataset.for!==S.slot){$('aNom').value=pv.paciente||'';$('aTel').value=pv.tel||'';$('aNota').value=pv.nota||'';$('admForm').dataset.for=S.slot}
+    $('aFree').hidden=!bz;$('aBlock').hidden=bz&&bz.tipo==='bloqueado';
+  }else{
+    $('pacPick').textContent=pick;updWa();
+  }
+}
+function updWa(){if(!S.slot||S.adm)return;$('waBtn').href=waLink();const n=(S.cfg.wa||'').replace(/\D/g,'');$('waNum').textContent=n?'+'+n:'(pendiente de configurar)'}
+function renderAdmin(){
+  $('admin').hidden=!S.adm;document.body.classList.toggle('adm',S.adm);
+  $('ttl').textContent=S.adm?'Administrar agenda':'Agenda tu cita';
+  $('sub').textContent=S.adm?'Registra las citas confirmadas y bloquea horarios. Los pacientes verán esos horarios como ocupados.':'Elige el día y el horario que prefieras. Te enviaremos a WhatsApp con tu solicitud lista; tu cita queda confirmada cuando te respondamos.';
+  if(!S.adm)return;
+  const ul=$('citas');ul.replaceChildren();
+  const now=ymd(new Date());
+  const rows=[...S.priv.entries()].filter(([id])=>id.slice(0,10)>=now&&(S.busy.get(id)||{}).tipo==='cita').sort((a,b)=>a[0]<b[0]?-1:1);
+  if(!rows.length)ul.append(el('li',null,'Aún no hay citas registradas.'));
+  for(const [id,v] of rows){const [d,h]=id.split('_');const li=el('li');
+    const a=el('div');a.append(el('b',null,v.paciente||'Paciente'),document.createElement('br'),el('span',null,fmtDay(parseDay(d))+' · '+h.slice(0,2)+':'+h.slice(2)));
+    const go=el('button','btn ghost','Ver');go.type='button';go.style.cssText='width:auto;margin:0;min-height:44px';
+    go.onclick=()=>{S.day=d;S.slot=id;render();scrollTo({top:0,behavior:'smooth'})};
+    li.append(a,go);ul.append(li)}
+}
+function fillCfg(){
+  const wk=$('wk');wk.replaceChildren();
+  for(const i of [1,2,3,4,5,6,0]){const l=el('label',null,DN[i][0].toUpperCase()+DN[i].slice(1));l.htmlFor='h'+i;const inp=el('input');inp.id='h'+i;inp.value=(S.cfg.horario||{})[i]||'';inp.placeholder='Cerrado';wk.append(l,inp)}
+  $('cDur').value=String(S.cfg.dur||60);$('cDias').value=String(S.cfg.dias||14);$('cWa').value=S.cfg.wa||'';
+}
+function render(){if(!S.adm&&S.slot&&S.busy.has(S.slot))S.slot=null;renderDays();renderSlots();renderSide();renderAdmin()}
+
+function setMode(a){S.adm=a;S.slot=null;$('mPac').setAttribute('aria-pressed',!a);$('mAdm').setAttribute('aria-pressed',a);if(a)fillCfg();render()}
+$('mPac').onclick=()=>setMode(false);$('mAdm').onclick=()=>setMode(true);
+$('pNom').oninput=updWa;$('pMot').oninput=updWa;
+$('pacForm').onsubmit=e=>e.preventDefault();
+function status(t){$('status').hidden=!t;$('status').textContent=t||''}
+async function run(fn,btn){if(!S.db){status('No se pudo conectar con la agenda. Intenta de nuevo.');return}btn.disabled=true;try{await fn()}catch(e){status(e&&e.code==='invalid_argument'?'No tienes permiso para cambiar la agenda.':'No se pudo guardar. Intenta de nuevo.')}btn.disabled=false}
+$('admForm').onsubmit=e=>{e.preventDefault();const id=S.slot,[d,h]=id.split('_');
+  run(async()=>{await S.db.doc('privado/'+id).set({paciente:$('aNom').value.trim(),tel:$('aTel').value.trim(),nota:$('aNota').value.trim(),fecha:d,hora:h});
+    await S.db.doc('ocupados/'+id).set({tipo:'cita'});status('')},$('aSave'))};
+$('aBlock').onclick=()=>{const id=S.slot;run(async()=>{await S.db.doc('ocupados/'+id).set({tipo:'bloqueado'});await S.db.doc('privado/'+id).delete();$('admForm').dataset.for=''},$('aBlock'))};
+$('aFree').onclick=()=>{const id=S.slot;run(async()=>{await S.db.doc('ocupados/'+id).delete();await S.db.doc('privado/'+id).delete();$('admForm').dataset.for=''},$('aFree'))};
+$('cfgForm').onsubmit=e=>{e.preventDefault();const horario={};for(let i=0;i<7;i++)horario[i]=$('h'+i).value.trim();
+  const cfg={wa:$('cWa').value.replace(/\D/g,''),dur:+$('cDur').value,dias:+$('cDias').value,horario};
+  run(async()=>{await S.db.doc('ajustes/general').set(cfg);$('cMsg').textContent='Horario guardado.'},$('cSave'))};
+
+render();
+
+(async()=>{
+  const timer=setTimeout(()=>{if(!S.live)status('Mostrando el horario general; la disponibilidad se confirma por WhatsApp.')},10000);
+  let db=null;try{db=window.claude?await window.claude.use('db'):null}catch(e){}
+  if(!db){clearTimeout(timer);return}
+  S.db=db;
+  db.doc('ajustes/general').onSnapshot(s=>{if(s.exists){S.cfg=Object.assign({},DEF,s.data());if(S.adm&&!$('cfgForm').contains(document.activeElement))fillCfg()}if(!s.metadata.fromCache){S.live=true;clearTimeout(timer);status('')}render()},()=>{clearTimeout(timer)});
+  db.collection('ocupados').onSnapshot(q=>{S.busy=new Map(q.docs.map(d=>[d.id,d.data()]));render()},()=>{});
+  try{const u=await window.claude.use('user');S.owner=!!(u&&await u.isOwner())}catch(e){}
+  if(S.owner){$('mode').style.display='flex';
+    db.collection('privado').onSnapshot(q=>{S.priv=new Map(q.docs.map(d=>[d.id,d.data()]));render()},()=>{})}
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#pNom,#pMot').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
