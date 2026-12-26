@@ -19,21 +19,14 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 .card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(28,28,28,0.08)}
 @media (max-width:760px){.navlinks{display:none !important}.hero-title{font-size:48px !important}.sec-title{font-size:38px !important}}
 </style>
-<style>#intro{transition:opacity .9s ease,visibility .9s ease}</style>
+<style>#intro{transition:opacity .9s ease,visibility .9s ease}#intro video{object-fit:cover}@media (max-aspect-ratio:4/3){#intro video{object-fit:contain}}</style>
 </head>
 <body>
 <div style="width: 100%; background: #FEF7F1; color: #1C1C1C; font-family: 'Montserrat', system-ui, sans-serif; font-size: 16px; line-height: 1.6">
 
 <!-- INTRO ANIMADA -->
-<div id="intro" aria-hidden="true" style="position: fixed; top: 0; left: 0; right: 0; height: 100vh; z-index: 100; background: #FEF7F1; transition: opacity 0.9s ease, visibility 0.9s ease; cursor: pointer">
-<video src="img/intro.mp4" poster="img/intro-poster.webp" autoplay muted loop playsinline style="display: block; width: 100%; height: 100%; object-fit: cover"></video>
-<div style="position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: rgba(254,247,241,0.94); padding: 10px 24px 10px 10px; border-radius: 999px; box-shadow: 0 12px 30px rgba(28,28,28,0.12); white-space: nowrap">
-<img src="img/emblem.webp" alt="" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover">
-<span style="display: flex; flex-direction: column; line-height: 1.2">
-<span style="font-family: 'Cormorant Garamond', serif; font-size: 24px; letter-spacing: 0.2em; font-weight: 600; color: #1C1C1C">PHYSIS</span>
-<span style="font-size: 13px; color: #5A5550">Mueve el cursor o toca para entrar</span>
-</span>
-</div>
+<div id="intro" aria-hidden="true" style="position: fixed; inset: 0; height: 100vh; z-index: 100; background: #FCF2EF; display: flex; align-items: center; justify-content: center; transition: opacity 0.9s ease, visibility 0.9s ease">
+<video src="img/intro.mp4" poster="img/intro-poster.webp" autoplay muted playsinline preload="auto" style="display: block; width: 100%; height: 100%"></video>
 </div>
 
 <!-- HEADER -->
@@ -310,10 +303,12 @@ a{color:#2F7A72}a:hover{color:#1F5852}
 
 </div>
 <script>
-(function(){var o=document.getElementById('intro');if(!o)return;document.documentElement.style.overflow='hidden';
-var done=false;function hide(){if(done)return;done=true;o.style.opacity='0';o.style.visibility='hidden';document.documentElement.style.overflow='';setTimeout(function(){o.remove()},1000)}
-['mousemove','touchstart','wheel','click','keydown'].forEach(function(e){window.addEventListener(e,hide,{passive:true,once:true})});
-var v=o.querySelector('video');if(v){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}})();
+(function(){var o=document.getElementById('intro');if(!o)return;var r=document.documentElement;r.style.overflow='hidden';
+var done=false;function hide(){if(done)return;done=true;o.style.opacity='0';o.style.visibility='hidden';r.style.overflow='';setTimeout(function(){o.remove()},1000)}
+var v=o.querySelector('video');var t=setTimeout(hide,8000);
+if(!v){hide();return}
+v.muted=true;v.addEventListener('ended',function(){clearTimeout(t);setTimeout(hide,300)});v.addEventListener('error',hide);
+var p=v.play();if(p&&p.catch)p.catch(function(){clearTimeout(t);setTimeout(hide,1500)});})();
 </script>
 </body>
 </html>
